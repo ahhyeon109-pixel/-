@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>연준 포카 체크리스트</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+    h1 { font-size: 2rem; margin-bottom: 20px; }
+    h2 { font-size: 1.5rem; margin: 10px 0; }
+    .album, .version, .photocard { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 8px; background: #fff; }
+    .photocard img { width: 120px; height: 180px; object-fit: cover; cursor: pointer; filter: grayscale(70%); opacity: 0.3; transition: all 0.3s; }
+    .photocard img.active { filter: grayscale(0%); opacity: 1; }
+    .photocard-info { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+    .owned { background: green; color: white; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+    .not-owned { background: #ccc; color: #333; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+    input, button { padding: 5px; margin: 2px 0; }
+    .add-section { margin: 15px 0; }
+  </style>
+</head>
+<body>
+  <h1>연준 포카 체크리스트</h1>
+
+  <div id="albums"></div>
+
+  <script>
+    const albums = [
+      {
+        id: 'dream-star',
+        title: 'The Dream Chapter: STAR',
+        year: 2019,
+        versions: [
+          { id: 'star-standard', name: 'Standard', photocards: [] }
+        ]
+      },
+      // 다른 앨범도 동일 구조로 추가 가능
+    ];
+
+    function render() {
+      const container = document.getElementById('albums');
+      container.innerHTML = '';
+
+      albums.forEach(album => {
+        const albumDiv = document.createElement('div');
+        albumDiv.className = 'album';
+        albumDiv.innerHTML = `<h2>${album.title} (${album.year})</h2>`;
+
+        album.versions.forEach(version => {
+          const versionDiv = document.createElement('div');
+          versionDiv.className = 'version';
+          versionDiv.innerHTML = `<h3>${version.name}</h3>`;
+
+          version.photocards.forEach((pc, idx) => {
+            const pcDiv = document.createElement('div');
+            pcDiv.className = 'photocard';
+
+            const img = document.createElement('img');
+            img.src = pc.image || '';
+            img.alt = pc.name || '포카';
+            img.addEventListener('click', () => img.classList.toggle('active'));
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'photocard-info';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = pc.name || '이름 없음';
+            const ownedBtn = document.createElement('button');
+            ownedBtn.textContent = pc.owned ? '가짐' : '없음';
+            ownedBtn.className = pc.owned ? 'owned' : 'not-owned';
+            ownedBtn.addEventListener('click', () => {
+              pc.owned = !pc.owned;
+              render();
+            });
+
+            infoDiv.appendChild(nameSpan);
+            infoDiv.appendChild(ownedBtn);
+
+            pcDiv.appendChild(img);
+            pcDiv.appendChild(infoDiv);
+
+            versionDiv.appendChild(pcDiv);
+          });
+
+          // 포카 추가 입력
+          const addDiv = document.createElement('div');
+          addDiv.className = 'add-section';
+          addDiv.innerHTML = `
+            <input placeholder='포카 이름' class='pc-name' />
+            <input placeholder='이미지 URL' class='pc-image' />
+            <button>포카 추가</button>
+          `;
+          const btn = addDiv.querySelector('button');
+          btn.addEventListener('click', () => {
+            const name = addDiv.querySelector('.pc-name').value;
+            const image = addDiv.querySelector('.pc-image').value;
+            version.photocards.push({ name, image, owned: false });
+            render();
+          });
+
+          versionDiv.appendChild(addDiv);
+
+          albumDiv.appendChild(versionDiv);
+        });
+
+        // 앨범 추가 폼
+        const albumAddDiv = document.createElement('div');
+        albumAddDiv.className = 'add-section';
+        albumAddDiv.innerHTML = `
+          <input placeholder='새 앨범 이름' class='album-name' />
+          <input placeholder='발매 연도' class='album-year' />
+          <button>앨범 추가</button>
+        `;
+        albumAddDiv.querySelector('button').addEventListener('click', () => {
+          const name = albumAddDiv.querySelector('.album-name').value;
+          const year = albumAddDiv.querySelector('.album-year').value;
+          albums.push({ id: 'album-' + Date.now(), title: name, year, versions: [] });
+          render();
+        });
+
+        albumDiv.appendChild(albumAddDiv);
+
+        container.appendChild(albumDiv);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
